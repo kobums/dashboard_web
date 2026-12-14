@@ -1,6 +1,7 @@
 import type { HeatDay } from '../components/common/Heatmap'
 import type { LiftDailyRow, LiftSet, LiftWeek } from '../types'
 import { localISO, shiftDay } from './date'
+import { round1 } from './format'
 
 // 웨이트(노션 운동 기록) 공용 헬퍼 — /api/lift/* 응답 표시용.
 
@@ -78,7 +79,7 @@ export function bestE1rm(sets: LiftSet[]): number {
     const e = s.reps <= 1 ? s.weight : s.weight * (1 + s.reps / 30)
     if (e > best) best = e
   }
-  return Math.round(best * 10) / 10
+  return round1(best)
 }
 
 export const maxReps = (sets: LiftSet[]) => sets.reduce((m, s) => Math.max(m, s.reps), 0)

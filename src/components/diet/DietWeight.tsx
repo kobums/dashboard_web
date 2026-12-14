@@ -1,6 +1,7 @@
 import { Bar, CartesianGrid, ComposedChart, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import type { DietSummary } from '../../types'
-import { fmtNum, signed } from '../../lib/diet'
+import { fmtNum } from '../../lib/diet'
+import { signed } from '../../lib/format'
 import { shortDate } from '../../lib/date'
 
 // 체중과 함께 — 주 평균 적자(막대, 왼쪽 축) vs 주 평균 체중(선, 오른쪽 축).
