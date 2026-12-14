@@ -27,8 +27,6 @@ import WorkoutList from '../components/fitness/WorkoutList'
 import CompareCard from '../components/common/CompareCard'
 import YearlyStatsCard from '../components/fitness/YearlyStatsCard'
 
-export { WORKOUT_TYPES } from '../lib/fitness'
-
 export default function Fitness() {
   const [workouts, setWorkouts] = useState<Workout[]>([])
   const [weights, setWeights] = useState<HealthMetric[]>([])

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { api } from '../../lib/api'
 import { localISO } from '../../lib/date'
-import { WORKOUT_TYPES } from '../../pages/Fitness'
+import { WORKOUT_TYPES } from '../../lib/fitness'
 
 const todayStr = () => localISO(new Date())
 
