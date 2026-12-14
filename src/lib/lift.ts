@@ -18,16 +18,23 @@ export function fmtVolume(v: number, bodyweight = false): string {
   return v >= 1000 ? `${(v / 1000).toFixed(1)}t` : `${Math.round(v)}kg`
 }
 
-// 세트 배열을 짧은 문자열로 — 같은 무게는 묶는다: 50×15,11,10 / 60×4,4
-export function fmtSets(sets: LiftSet[]): string {
+// 연속된 같은 무게 세트를 묶는다 (맨몸은 BW) — fmtSets·serializeSets 공용
+function groupByWeight(sets: LiftSet[], weightText: (w: number) => string) {
   const groups: { w: string; reps: number[] }[] = []
   for (const s of sets) {
-    const w = s.bodyweight ? 'BW' : String(s.weight)
+    const w = s.bodyweight ? 'BW' : weightText(s.weight)
     const last = groups[groups.length - 1]
     if (last && last.w === w) last.reps.push(s.reps)
     else groups.push({ w, reps: [s.reps] })
   }
-  return groups.map((g) => `${g.w}×${g.reps.join(',')}`).join(' / ')
+  return groups
+}
+
+// 세트 배열을 짧은 문자열로 — 같은 무게는 묶는다: 50×15,11,10 / 60×4,4
+export function fmtSets(sets: LiftSet[]): string {
+  return groupByWeight(sets, String)
+    .map((g) => `${g.w}×${g.reps.join(',')}`)
+    .join(' / ')
 }
 
 export function deltaText(v: number | null, unit = ''): string | null {
@@ -55,14 +62,7 @@ const trimW = (w: number) => String(Number(w.toFixed(2)))
 // 서버 파서가 읽는 세트 표기로 직렬화 — 같은 무게 연속은 묶고, 횟수가 같으면 W×R×N.
 // [50×15,50×11,50×10,60×4,60×4] → "50×15,11,10 / 60×4×2", 맨몸은 BW
 export function serializeSets(sets: LiftSet[]): string {
-  const groups: { w: string; reps: number[] }[] = []
-  for (const s of sets) {
-    const w = s.bodyweight ? 'BW' : trimW(s.weight)
-    const last = groups[groups.length - 1]
-    if (last && last.w === w) last.reps.push(s.reps)
-    else groups.push({ w, reps: [s.reps] })
-  }
-  return groups
+  return groupByWeight(sets, trimW)
     .map(({ w, reps }) =>
       reps.every((r) => r === reps[0])
         ? `${w}×${reps[0]}${reps.length > 1 ? `×${reps.length}` : ''}`
