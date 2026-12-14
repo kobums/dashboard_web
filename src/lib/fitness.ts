@@ -1,6 +1,7 @@
 import type { HeatDay } from '../components/common/Heatmap'
 import type { FitnessDay, LiftCalendarDay, Workout } from '../types'
 import { localISO, monthDay } from './date'
+import { CARDIO_PART } from './lift'
 
 export const WORKOUT_TYPES: Record<string, string> = {
   weight: '헬스',
@@ -55,7 +56,7 @@ export function thisWeekStart(today: Date): Date {
 export function liftDaysToWorkouts(days: LiftCalendarDay[]): Workout[] {
   const out: Workout[] = []
   for (const day of days) {
-    const strength = day.exercises.filter((e) => e.part !== '유산소')
+    const strength = day.exercises.filter((e) => e.part !== CARDIO_PART)
     if (strength.length > 0) {
       const parts = [...new Set(strength.map((e) => e.part).filter(Boolean))]
       out.push({
@@ -71,7 +72,7 @@ export function liftDaysToWorkouts(days: LiftCalendarDay[]): Workout[] {
         source: 'notion',
       })
     }
-    for (const e of day.exercises.filter((x) => x.part === '유산소')) {
+    for (const e of day.exercises.filter((x) => x.part === CARDIO_PART)) {
       out.push({
         id: -(out.length + 1),
         type: e.name,

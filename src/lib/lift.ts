@@ -100,12 +100,13 @@ export function goalMet(goal: LiftSet[], main: LiftSet[]): boolean {
 export const bumpGoal = (goal: LiftSet[]): LiftSet[] =>
   goal.map((g) => (g.bodyweight ? { ...g, reps: g.reps + 1 } : { ...g, weight: g.weight + 2.5 }))
 
+// 유산소 한 줄 — 0 인 칸은 뺀다 (서버 cardioText 와 같은 규칙). 전부 비면 ''
 export function cardioText(v: { minutes: number; speed: number; incline: number; distance: number }): string {
   const parts: string[] = []
-  if (v.minutes) parts.push(`${v.minutes}분`)
-  if (v.speed) parts.push(`${v.speed}km/h`)
-  if (v.incline) parts.push(`경사 ${v.incline}`)
-  if (v.distance) parts.push(`${v.distance}km`)
+  if (v.minutes > 0) parts.push(`${v.minutes}분`)
+  if (v.speed > 0) parts.push(`${v.speed}km/h`)
+  if (v.incline > 0) parts.push(`경사 ${v.incline}`)
+  if (v.distance > 0) parts.push(`${v.distance}km`)
   return parts.join(' · ')
 }
 
