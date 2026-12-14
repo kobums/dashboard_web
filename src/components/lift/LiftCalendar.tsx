@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { api } from '../../lib/api'
 import type { LiftCalendarDay } from '../../types'
-import { fmtVolume, kg, monthKey, shiftMonth } from '../../lib/lift'
+import { localISO, monthKey, shiftMonth } from '../../lib/date'
+import { CARDIO_PART, cardioText, fmtVolume, kg } from '../../lib/lift'
 import { WORKOUT_TYPES } from '../../lib/fitness'
 import Modal from '../common/Modal'
 import { SkBlock } from '../common/Skeleton'
@@ -39,7 +40,7 @@ export default function LiftCalendar({ className = '' }: { className?: string })
   const [y, m] = month.split('-').map(Number)
   const lead = (new Date(y, m - 1, 1).getDay() + 6) % 7 // 월요일=0
   const now = new Date()
-  const today = `${monthKey(now)}-${String(now.getDate()).padStart(2, '0')}` // 로컬 날짜 (toISOString 은 UTC)
+  const today = localISO(now)
   const isCurrent = month === monthKey(new Date())
   const liftDays = (days ?? []).filter((d) => d.lift || d.exercises.length > 0).length
 
@@ -146,8 +147,8 @@ function DayDetail({ d }: { d: LiftCalendarDay }) {
               <div className="lift-session-head">
                 <span className="lift-session-date">{e.name}</span>
                 <span className="lift-session-stat">
-                  {e.part === '유산소'
-                    ? cardioText(e)
+                  {e.part === CARDIO_PART
+                    ? cardioText(e) || '—'
                     : `${e.e1rm > 0 ? kg(e.e1rm) + ' · ' : ''}${fmtVolume(e.volume, e.e1rm === 0)}`}
                 </span>
               </div>
@@ -190,14 +191,4 @@ function DayDetail({ d }: { d: LiftCalendarDay }) {
       )}
     </div>
   )
-}
-
-function cardioText(e: { minutes: number; speed: number; incline: number; distance: number }): string {
-  const parts = [
-    e.minutes > 0 && `${e.minutes}분`,
-    e.speed > 0 && `${e.speed}km/h`,
-    e.incline > 0 && `경사 ${e.incline}`,
-    e.distance > 0 && `${e.distance}km`,
-  ].filter(Boolean)
-  return parts.length > 0 ? parts.join(' · ') : '—'
 }

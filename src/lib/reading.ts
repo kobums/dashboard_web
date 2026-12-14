@@ -1,6 +1,6 @@
 import type { CalendarDay, ReadingDay } from '../types'
 import type { HeatDay } from '../components/common/Heatmap'
-import { fmtDate } from './fitness'
+import { localISO, monthDay } from './date'
 
 // 독서 일별 데이터 가공 — 잔디·일별/주별 차트용.
 
@@ -13,7 +13,7 @@ export function buildReadingHeatDays(days: ReadingDay[]): HeatDay[] {
   const start = new Date(days[0].date + 'T00:00:00')
   const today = new Date()
   for (let d = start; d <= today; d = new Date(d.getTime() + 86400000)) {
-    const key = fmtDate(d)
+    const key = localISO(d)
     const day = map.get(key)
     out.push({
       date: key,
@@ -48,7 +48,7 @@ export function buildReadingDaily(days: ReadingDay[], n = 14) {
   const out: { name: string; 페이지: number }[] = []
   for (let i = n - 1; i >= 0; i--) {
     const d = new Date(today.getTime() - i * 86400000)
-    out.push({ name: `${d.getMonth() + 1}/${d.getDate()}`, 페이지: map.get(fmtDate(d)) ?? 0 })
+    out.push({ name: monthDay(d), 페이지: map.get(localISO(d)) ?? 0 })
   }
   return out
 }
@@ -59,10 +59,10 @@ export function buildReadingWeekly(days: ReadingDay[], weekStart: Date) {
   for (let i = 7; i >= 0; i--) {
     const start = new Date(weekStart.getTime() - i * 7 * 86400000)
     const end = new Date(start.getTime() + 6 * 86400000)
-    const s = fmtDate(start)
-    const e = fmtDate(end)
+    const s = localISO(start)
+    const e = localISO(end)
     const pages = days.filter((d) => d.date >= s && d.date <= e).reduce((sum, d) => sum + d.pages, 0)
-    out.push({ name: `${start.getMonth() + 1}/${start.getDate()}`, 페이지: pages })
+    out.push({ name: monthDay(start), 페이지: pages })
   }
   return out
 }

@@ -10,7 +10,7 @@ import {
 } from 'recharts'
 import { api } from '../../lib/api'
 import type { YearFitness } from '../../types'
-import { WORKOUT_TYPES } from '../../pages/Fitness'
+import { WORKOUT_TYPES } from '../../lib/fitness'
 
 // 연도별 운동 통계 — 연도 칩 선택 → 요약 스탯 + 월별 세션 차트 + 타입별 분포.
 

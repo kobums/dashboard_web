@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { api } from '../../lib/api'
-import { fmtDate } from '../../lib/fitness'
-import { WORKOUT_TYPES } from '../../pages/Fitness'
+import { localISO } from '../../lib/date'
+import { WORKOUT_TYPES } from '../../lib/fitness'
 
-const todayStr = () => fmtDate(new Date())
+const todayStr = () => localISO(new Date())
 
 export default function WorkoutForm({ onSaved }: { onSaved: () => void }) {
   const [type, setType] = useState('weight')

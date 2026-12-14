@@ -1,5 +1,7 @@
 import type { HeatDay } from '../components/common/Heatmap'
 import type { LiftDailyRow, LiftSet, LiftWeek } from '../types'
+import { localISO, shiftDay } from './date'
+import { round1 } from './format'
 
 // 웨이트(노션 운동 기록) 공용 헬퍼 — /api/lift/* 응답 표시용.
 
@@ -9,8 +11,6 @@ export const LIFT_PARTS = ['가슴', '등', '어깨·팔', '하체'] as const
 // 부위별 주간 본세트 권장 범위 (근비대 기준으로 흔히 쓰는 값 — 참고선)
 export const WEEKLY_SET_GUIDE = { min: 10, max: 20 }
 
-export const shortDate = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`
-
 export const kg = (v: number) => `${Number.isInteger(v) ? v : v.toFixed(1)}kg`
 
 export function fmtVolume(v: number, bodyweight = false): string {
@@ -18,35 +18,29 @@ export function fmtVolume(v: number, bodyweight = false): string {
   return v >= 1000 ? `${(v / 1000).toFixed(1)}t` : `${Math.round(v)}kg`
 }
 
-// 세트 배열을 짧은 문자열로 — 같은 무게는 묶는다: 50×15,11,10 / 60×4,4
-export function fmtSets(sets: LiftSet[]): string {
+// 연속된 같은 무게 세트를 묶는다 (맨몸은 BW) — fmtSets·serializeSets 공용
+function groupByWeight(sets: LiftSet[], weightText: (w: number) => string) {
   const groups: { w: string; reps: number[] }[] = []
   for (const s of sets) {
-    const w = s.bodyweight ? 'BW' : String(s.weight)
+    const w = s.bodyweight ? 'BW' : weightText(s.weight)
     const last = groups[groups.length - 1]
     if (last && last.w === w) last.reps.push(s.reps)
     else groups.push({ w, reps: [s.reps] })
   }
-  return groups.map((g) => `${g.w}×${g.reps.join(',')}`).join(' / ')
+  return groups
+}
+
+// 세트 배열을 짧은 문자열로 — 같은 무게는 묶는다: 50×15,11,10 / 60×4,4
+export function fmtSets(sets: LiftSet[]): string {
+  return groupByWeight(sets, String)
+    .map((g) => `${g.w}×${g.reps.join(',')}`)
+    .join(' / ')
 }
 
 export function deltaText(v: number | null, unit = ''): string | null {
   if (v == null || v === 0) return v === 0 ? '동일' : null
   const abs = Math.abs(v)
   return `${v > 0 ? '▲' : '▼'}${Number.isInteger(abs) ? abs : abs.toFixed(1)}${unit}`
-}
-
-// "2026-09-29 12:00:00" → "N분 전" (서버는 Asia/Seoul 로컬 시각)
-export function timeAgo(stamp: string): string {
-  if (!stamp) return ''
-  const t = new Date(stamp.replace(' ', 'T'))
-  if (Number.isNaN(t.getTime())) return stamp
-  const min = Math.round((Date.now() - t.getTime()) / 60000)
-  if (min < 1) return '방금'
-  if (min < 60) return `${min}분 전`
-  const h = Math.round(min / 60)
-  if (h < 24) return `${h}시간 전`
-  return `${Math.round(h / 24)}일 전`
 }
 
 // 이번 주부터 거꾸로, 4분할을 모두 채운 연속 주 수. 이번 주가 아직 미완이면 지난주부터 센다.
@@ -59,15 +53,6 @@ export function fullSplitStreak(weekly: LiftWeek[]): number {
   return n
 }
 
-export function monthKey(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
-}
-
-export function shiftMonth(key: string, delta: number): string {
-  const [y, m] = key.split('-').map(Number)
-  return monthKey(new Date(y, m - 1 + delta, 1))
-}
-
 // ---- 입력 시트 (대시보드 → 노션) ----
 
 export const CARDIO_PART = '유산소'
@@ -77,14 +62,7 @@ const trimW = (w: number) => String(Number(w.toFixed(2)))
 // 서버 파서가 읽는 세트 표기로 직렬화 — 같은 무게 연속은 묶고, 횟수가 같으면 W×R×N.
 // [50×15,50×11,50×10,60×4,60×4] → "50×15,11,10 / 60×4×2", 맨몸은 BW
 export function serializeSets(sets: LiftSet[]): string {
-  const groups: { w: string; reps: number[] }[] = []
-  for (const s of sets) {
-    const w = s.bodyweight ? 'BW' : trimW(s.weight)
-    const last = groups[groups.length - 1]
-    if (last && last.w === w) last.reps.push(s.reps)
-    else groups.push({ w, reps: [s.reps] })
-  }
-  return groups
+  return groupByWeight(sets, trimW)
     .map(({ w, reps }) =>
       reps.every((r) => r === reps[0])
         ? `${w}×${reps[0]}${reps.length > 1 ? `×${reps.length}` : ''}`
@@ -101,7 +79,7 @@ export function bestE1rm(sets: LiftSet[]): number {
     const e = s.reps <= 1 ? s.weight : s.weight * (1 + s.reps / 30)
     if (e > best) best = e
   }
-  return Math.round(best * 10) / 10
+  return round1(best)
 }
 
 export const maxReps = (sets: LiftSet[]) => sets.reduce((m, s) => Math.max(m, s.reps), 0)
@@ -122,21 +100,13 @@ export function goalMet(goal: LiftSet[], main: LiftSet[]): boolean {
 export const bumpGoal = (goal: LiftSet[]): LiftSet[] =>
   goal.map((g) => (g.bodyweight ? { ...g, reps: g.reps + 1 } : { ...g, weight: g.weight + 2.5 }))
 
-export function localISO(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
-
-export function shiftDay(iso: string, delta: number): string {
-  const [y, m, d] = iso.split('-').map(Number)
-  return localISO(new Date(y, m - 1, d + delta))
-}
-
+// 유산소 한 줄 — 0 인 칸은 뺀다 (서버 cardioText 와 같은 규칙). 전부 비면 ''
 export function cardioText(v: { minutes: number; speed: number; incline: number; distance: number }): string {
   const parts: string[] = []
-  if (v.minutes) parts.push(`${v.minutes}분`)
-  if (v.speed) parts.push(`${v.speed}km/h`)
-  if (v.incline) parts.push(`경사 ${v.incline}`)
-  if (v.distance) parts.push(`${v.distance}km`)
+  if (v.minutes > 0) parts.push(`${v.minutes}분`)
+  if (v.speed > 0) parts.push(`${v.speed}km/h`)
+  if (v.incline > 0) parts.push(`경사 ${v.incline}`)
+  if (v.distance > 0) parts.push(`${v.distance}km`)
   return parts.join(' · ')
 }
 

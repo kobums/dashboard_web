@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { LiftExerciseSummary } from '../../types'
-import { deltaText, fmtVolume, kg, LIFT_PARTS, shortDate } from '../../lib/lift'
+import { shortDate } from '../../lib/date'
+import { deltaText, fmtVolume, kg, LIFT_PARTS } from '../../lib/lift'
 import ExerciseArt from './ExerciseArt'
 
 // 종목별 성장 — 부위 세그먼트 + 종목 카드 그리드. 카드를 누르면 상세(onSelect).

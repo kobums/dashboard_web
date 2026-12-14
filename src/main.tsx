@@ -1,9 +1,9 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import './index.css'
-import { getToken } from './lib/api'
 import AppShell from './components/common/AppShell'
+import RequireAuth from './components/common/RequireAuth'
 import Login from './pages/Login'
 import Overview from './pages/Overview'
 import Reading from './pages/Reading'
@@ -13,13 +13,6 @@ import Lift from './pages/Lift'
 import Diet from './pages/Diet'
 import Services from './pages/Services'
 import ServiceDetail from './pages/ServiceDetail'
-
-function RequireAuth() {
-  if (!getToken()) {
-    return <Navigate to="/login" replace />
-  }
-  return <Outlet />
-}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

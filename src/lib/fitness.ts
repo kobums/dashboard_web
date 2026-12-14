@@ -1,5 +1,7 @@
 import type { HeatDay } from '../components/common/Heatmap'
 import type { FitnessDay, LiftCalendarDay, Workout } from '../types'
+import { localISO, monthDay } from './date'
+import { CARDIO_PART } from './lift'
 
 export const WORKOUT_TYPES: Record<string, string> = {
   weight: '헬스',
@@ -11,11 +13,6 @@ export const WORKOUT_TYPES: Record<string, string> = {
   etc: '기타',
 }
 
-// 로컬(한국) 날짜 YYYY-MM-DD. toISOString 은 UTC 라 오전 9시 전엔 하루 전 날짜가 나와
-// 아침에 폰으로 열면 오늘 기록이 빠지고 이번 주 범위가 하루 어긋났다.
-export const fmtDate = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-
 // 최근 8주 주별 운동 시간(분) 집계 — 운동 페이지와 홈(데스크톱) 공용.
 // weekStart: 이번 주 일요일 00:00 기준.
 export function buildWeeklyMinutes(workouts: Workout[], weekStart: Date) {
@@ -25,10 +22,10 @@ export function buildWeeklyMinutes(workouts: Workout[], weekStart: Date) {
     const end = new Date(start.getTime() + 6 * 86400000)
     const minutes = Math.round(
       workouts
-        .filter((w) => w.workoutdate >= fmtDate(start) && w.workoutdate <= fmtDate(end))
+        .filter((w) => w.workoutdate >= localISO(start) && w.workoutdate <= localISO(end))
         .reduce((s, w) => s + w.duration, 0) / 60,
     )
-    weeks.push({ name: `${start.getMonth() + 1}/${start.getDate()}`, 분: minutes })
+    weeks.push({ name: monthDay(start), 분: minutes })
   }
   return weeks
 }
@@ -39,11 +36,11 @@ export function buildDailyMinutes(workouts: Workout[], days = 14) {
   const out: { name: string; 분: number }[] = []
   for (let i = days - 1; i >= 0; i--) {
     const d = new Date(today.getTime() - i * 86400000)
-    const key = fmtDate(d)
+    const key = localISO(d)
     const minutes = Math.round(
       workouts.filter((w) => w.workoutdate === key).reduce((s, w) => s + w.duration, 0) / 60,
     )
-    out.push({ name: `${d.getMonth() + 1}/${d.getDate()}`, 분: minutes })
+    out.push({ name: monthDay(d), 분: minutes })
   }
   return out
 }
@@ -59,7 +56,7 @@ export function thisWeekStart(today: Date): Date {
 export function liftDaysToWorkouts(days: LiftCalendarDay[]): Workout[] {
   const out: Workout[] = []
   for (const day of days) {
-    const strength = day.exercises.filter((e) => e.part !== '유산소')
+    const strength = day.exercises.filter((e) => e.part !== CARDIO_PART)
     if (strength.length > 0) {
       const parts = [...new Set(strength.map((e) => e.part).filter(Boolean))]
       out.push({
@@ -75,7 +72,7 @@ export function liftDaysToWorkouts(days: LiftCalendarDay[]): Workout[] {
         source: 'notion',
       })
     }
-    for (const e of day.exercises.filter((x) => x.part === '유산소')) {
+    for (const e of day.exercises.filter((x) => x.part === CARDIO_PART)) {
       out.push({
         id: -(out.length + 1),
         type: e.name,
@@ -102,9 +99,9 @@ export function buildFitnessHeatDays(days: FitnessDay[]): HeatDay[] {
   const map = new Map(days.map((d) => [d.date, d]))
   const out: HeatDay[] = []
   const [y, m, dd] = days[0].date.split('-').map(Number)
-  const today = fmtDate(new Date())
-  for (let d = new Date(y, m - 1, dd); fmtDate(d) <= today; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) {
-    const key = fmtDate(d)
+  const today = localISO(new Date())
+  for (let d = new Date(y, m - 1, dd); localISO(d) <= today; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) {
+    const key = localISO(d)
     const day = map.get(key)
     if (!day) {
       out.push({ date: key, total: 0, tooltip: `${key} · 운동 없음` })

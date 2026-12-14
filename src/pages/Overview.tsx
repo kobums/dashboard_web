@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../lib/api'
 import type { DevActivity, DevSummary, DietDay, HealthMetric, LiftCalendarDay, ReadingSummary, Workout } from '../types'
-import { fmtDate, liftDaysToWorkouts, thisWeekStart } from '../lib/fitness'
-import { monthKey, shiftMonth } from '../lib/lift'
+import { localISO, monthKey, shiftMonth } from '../lib/date'
+import { liftDaysToWorkouts, thisWeekStart } from '../lib/fitness'
 import { buildDevHeatDays } from '../lib/reading'
 import ActivityRing from '../components/common/ActivityRing'
 import NotifyBanner from '../components/common/NotifyBanner'
@@ -66,7 +66,7 @@ export default function Overview() {
       })
       .catch(() => setReadingError(true))
     api
-      .get(`/workout?startworkoutdate=${fmtDate(eightWeeksAgo)}&endworkoutdate=${fmtDate(today)}&pagesize=500`)
+      .get(`/workout?startworkoutdate=${localISO(eightWeeksAgo)}&endworkoutdate=${localISO(today)}&pagesize=500`)
       .then((res) => setWorkouts(res.data.items ?? []))
       .catch(() => setWorkouts([]))
     const thisMonth = monthKey(today)
@@ -79,7 +79,7 @@ export default function Overview() {
       ),
     ).then((months) => setLiftDays(months.flat()))
     api
-      .get(`/health/metrics?from=${fmtDate(weekAgo)}&to=${fmtDate(today)}`)
+      .get(`/health/metrics?from=${localISO(weekAgo)}&to=${localISO(today)}`)
       .then((res) => setMetrics(res.data.items ?? []))
       .catch(() => setMetrics([]))
     api
@@ -118,7 +118,7 @@ export default function Overview() {
   const metricList = metrics ?? []
   const fitnessLoading = workouts === null || metrics === null
   const weekStart = thisWeekStart(today)
-  const thisWeek = workoutList.filter((w) => w.workoutdate >= fmtDate(weekStart))
+  const thisWeek = workoutList.filter((w) => w.workoutdate >= localISO(weekStart))
   const weekMinutes = Math.round(thisWeek.reduce((sum, w) => sum + w.duration, 0) / 60)
   const weekSteps = metricList.filter((m) => m.name === 'steps').reduce((s, m) => s + m.qty, 0)
   const hasFitnessData = workoutList.length > 0 || metricList.length > 0

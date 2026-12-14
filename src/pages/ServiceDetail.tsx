@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../lib/api'
 import type { ServiceDetail as Detail } from '../types'
-import { BarCard, daysAgoText, shortDate } from '../components/services/parts'
+import { BarCard } from '../components/services/parts'
+import { daysAgoText, shortDate } from '../lib/date'
 
 // 서비스 상세 — /api/signups/:key?days=30|90 (5분 캐시).
 // 일별·주별 가입/활성, 활동 내역(라벨별), 이번 주 신규 vs 기존, 가입 주 코호트 리텐션.

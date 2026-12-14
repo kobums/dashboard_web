@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { api } from '../../lib/api'
 import type { LiftExerciseDetail, LiftExerciseSummary } from '../../types'
-import { kg, shortDate } from '../../lib/lift'
+import { shortDate } from '../../lib/date'
+import { signed } from '../../lib/format'
+import { kg } from '../../lib/lift'
 import { SkBlock } from '../common/Skeleton'
 
 // 체중 vs 근력 — 감량기 핵심 지표: 체중이 빠지는 동안 주요 종목 e1RM 이 유지/상승하는가.
@@ -15,12 +17,6 @@ const tooltipStyle = {
   color: 'var(--ink)',
   fontFamily: 'inherit',
   fontSize: 13,
-}
-
-function signed(v: number, unit: string): string {
-  const r = Math.round(v * 10) / 10
-  if (r === 0) return `±0${unit}`
-  return `${r > 0 ? '+' : '−'}${Math.abs(r)}${unit}`
 }
 
 export default function WeightVsStrength({
@@ -73,8 +69,8 @@ export default function WeightVsStrength({
     const ws = bodyweight.filter((b) => b.date >= from)
     const dE = lifts[lifts.length - 1].e1rm - lifts[0].e1rm
     const parts = []
-    if (ws.length >= 2) parts.push(`체중 ${signed(ws[ws.length - 1].weight - ws[0].weight, 'kg')}`)
-    parts.push(`${selected} e1RM ${signed(dE, 'kg')}`)
+    if (ws.length >= 2) parts.push(`체중 ${signed(ws[ws.length - 1].weight - ws[0].weight, 'kg', 1)}`)
+    parts.push(`${selected} e1RM ${signed(dE, 'kg', 1)}`)
     return `${shortDate(from)} 이후 ${parts.join(', ')}`
   }, [sessions, bodyweight, selected])
 
