@@ -90,15 +90,3 @@ export function BarCard({
     </section>
   )
 }
-
-export function daysAgoText(prefix: string, ts: string, empty: string): string {
-  if (!ts) return empty
-  const days = Math.floor((Date.now() - new Date(ts.replace(' ', 'T')).getTime()) / 86400000)
-  if (days <= 0) return `${prefix} 오늘`
-  return `${prefix} ${days}일 전`
-}
-
-// "2026-11-09" → "11/9"
-export function shortDate(date: string) {
-  return `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}`
-}

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '../lib/api'
 import type { DietDay, DietItem, DietSummary } from '../types'
 import { mealByTime } from '../lib/diet'
-import { localISO, shiftDay } from '../lib/lift'
+import { dateLabel, localISO, shiftDay } from '../lib/date'
 import { SkBlock, SkLines } from '../components/common/Skeleton'
 import DietToday from '../components/diet/DietToday'
 import MealList from '../components/diet/MealList'
@@ -14,15 +14,6 @@ import Icon from '../components/common/Icon'
 
 // 식단 — 노션 「식단 일지」 복제본(/api/diet/*). 입력은 노션에 먼저 쓰고 동기화 후 반영.
 // 섹션: 날짜 · 목표 대비 · 끼니별 기록 · 주간 추이 · 체중과 함께.
-
-const DAY_LABEL = ['일', '월', '화', '수', '목', '금', '토']
-
-function dateLabel(iso: string, today: string): string {
-  const [y, m, d] = iso.split('-').map(Number)
-  const wd = DAY_LABEL[new Date(y, m - 1, d).getDay()]
-  const rel = iso === today ? ' · 오늘' : iso === shiftDay(today, -1) ? ' · 어제' : ''
-  return `${m}월 ${d}일 (${wd})${rel}`
-}
 
 export default function Diet() {
   const today = localISO(new Date())

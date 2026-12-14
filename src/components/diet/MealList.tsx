@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { api } from '../../lib/api'
 import type { DietDay, DietItem } from '../../types'
 import { fmtNum, kcalText, pfc } from '../../lib/diet'
-import { shiftDay } from '../../lib/lift'
+import { shiftDay } from '../../lib/date'
 import Icon from '../common/Icon'
 
 // 끼니별 기록 — 5끼니 고정 순서. 항목 탭 → 수정, 삭제는 시트 안 확인(브라우저 dialog 금지).

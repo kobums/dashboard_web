@@ -1,7 +1,7 @@
 import { Bar, CartesianGrid, ComposedChart, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import type { DietSummary } from '../../types'
 import { fmtNum, signed } from '../../lib/diet'
-import { shortDate } from '../../lib/lift'
+import { shortDate } from '../../lib/date'
 
 // 체중과 함께 — 주 평균 적자(막대, 왼쪽 축) vs 주 평균 체중(선, 오른쪽 축).
 // 노션 계획: 하루 약 700kcal 적자 → 주 0.6~0.8kg 감량. 실제 페이스를 한 줄로 읽어 준다.

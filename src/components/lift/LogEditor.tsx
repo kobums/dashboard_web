@@ -10,8 +10,8 @@ import {
   kg,
   maxReps,
   serializeSets,
-  shortDate,
 } from '../../lib/lift'
+import { shortDate } from '../../lib/date'
 import ExerciseArt from './ExerciseArt'
 import Icon from '../common/Icon'
 

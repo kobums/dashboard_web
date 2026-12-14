@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api } from '../../lib/api'
 import type { LiftCatalogItem, LiftForm, LiftFormEntry } from '../../types'
-import { CARDIO_PART, cardioText, localISO, shiftDay, shortDate } from '../../lib/lift'
+import { dateLabel, localISO, shiftDay, shortDate } from '../../lib/date'
+import { CARDIO_PART, cardioText } from '../../lib/lift'
 import Modal from '../common/Modal'
 import { SkLines } from '../common/Skeleton'
 import LogEditor, { type SavedResult } from './LogEditor'
@@ -13,16 +14,6 @@ import Icon from '../common/Icon'
 // 저장은 종목 단위로 즉시 노션에 반영되므로 운동 도중 앱을 닫아도 그때까지의 기록은 남는다.
 
 type View = { kind: 'list' } | { kind: 'pick' } | { kind: 'edit'; item: LiftCatalogItem; entry: LiftFormEntry | null }
-
-const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토']
-
-function dateLabel(iso: string): string {
-  const [y, m, d] = iso.split('-').map(Number)
-  const wd = WEEKDAYS[new Date(y, m - 1, d).getDay()]
-  const today = localISO(new Date())
-  const rel = iso === today ? '오늘' : iso === shiftDay(today, -1) ? '어제' : ''
-  return `${m}월 ${d}일 (${wd})${rel ? ` · ${rel}` : ''}`
-}
 
 export default function LogSheet({ onClose }: { onClose: (changed: boolean) => void }) {
   const today = localISO(new Date())

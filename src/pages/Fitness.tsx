@@ -14,10 +14,10 @@ import {
   buildDailyMinutes,
   buildFitnessHeatDays,
   buildWeeklyMinutes,
-  fmtDate,
   thisWeekStart,
   WORKOUT_TYPES,
 } from '../lib/fitness'
+import { localISO } from '../lib/date'
 import ActivityRing from '../components/common/ActivityRing'
 import Heatmap from '../components/common/Heatmap'
 import Modal from '../components/common/Modal'
@@ -40,11 +40,11 @@ export default function Fitness() {
 
   const load = useCallback(() => {
     api
-      .get(`/workout?startworkoutdate=${fmtDate(rangeStart)}&endworkoutdate=${fmtDate(today)}&pagesize=500`)
+      .get(`/workout?startworkoutdate=${localISO(rangeStart)}&endworkoutdate=${localISO(today)}&pagesize=500`)
       .then((res) => setWorkouts(res.data.items ?? []))
       .catch(() => {})
     api
-      .get(`/health/metrics?name=weight&from=${fmtDate(rangeStart)}&to=${fmtDate(today)}`)
+      .get(`/health/metrics?name=weight&from=${localISO(rangeStart)}&to=${localISO(today)}`)
       .then((res) => setWeights(res.data.items ?? []))
       .catch(() => {})
     api
@@ -64,7 +64,7 @@ export default function Fitness() {
 
   // 이번 주 (일요일 시작)
   const weekStart = thisWeekStart(today)
-  const thisWeek = workouts.filter((w) => w.workoutdate >= fmtDate(weekStart))
+  const thisWeek = workouts.filter((w) => w.workoutdate >= localISO(weekStart))
   const weekMinutes = Math.round(thisWeek.reduce((s, w) => s + w.duration, 0) / 60)
   const weekCalories = thisWeek.reduce((s, w) => s + w.calories, 0)
 

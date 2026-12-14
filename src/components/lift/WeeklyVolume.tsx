@@ -1,6 +1,7 @@
 import { Bar, BarChart, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import type { LiftWeek } from '../../types'
-import { fullSplitStreak, LIFT_PARTS, shortDate, WEEKLY_SET_GUIDE } from '../../lib/lift'
+import { shortDate } from '../../lib/date'
+import { fullSplitStreak, LIFT_PARTS, WEEKLY_SET_GUIDE } from '../../lib/lift'
 
 // 부위별 주간 볼륨 — 이번 주 4분할 체크 + 연속 완수 주, 부위별 12주 본세트 수 스몰 멀티플
 // (단일 액센트라 부위를 색으로 가르지 않고 차트를 나눈다), 권장 10~20세트 밴드, 주간 유산소.

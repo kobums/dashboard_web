@@ -1,7 +1,7 @@
 import { Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import type { DietSummary } from '../../types'
 import { fmtNum, signed } from '../../lib/diet'
-import { shortDate } from '../../lib/lift'
+import { shortDate } from '../../lib/date'
 
 // 주간 추이 — 최근 28일 일별 칼로리·단백질 막대(단일 액센트) + 목표선(중립 잉크 점선) + 주별 요약.
 // 기록 안 한 날은 막대 없이 비워 둔다(0 과 구분).

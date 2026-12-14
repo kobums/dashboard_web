@@ -1,5 +1,6 @@
 import type { HeatDay } from '../components/common/Heatmap'
 import type { LiftDailyRow, LiftSet, LiftWeek } from '../types'
+import { localISO, shiftDay } from './date'
 
 // 웨이트(노션 운동 기록) 공용 헬퍼 — /api/lift/* 응답 표시용.
 
@@ -8,8 +9,6 @@ export const LIFT_PARTS = ['가슴', '등', '어깨·팔', '하체'] as const
 
 // 부위별 주간 본세트 권장 범위 (근비대 기준으로 흔히 쓰는 값 — 참고선)
 export const WEEKLY_SET_GUIDE = { min: 10, max: 20 }
-
-export const shortDate = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`
 
 export const kg = (v: number) => `${Number.isInteger(v) ? v : v.toFixed(1)}kg`
 
@@ -36,19 +35,6 @@ export function deltaText(v: number | null, unit = ''): string | null {
   return `${v > 0 ? '▲' : '▼'}${Number.isInteger(abs) ? abs : abs.toFixed(1)}${unit}`
 }
 
-// "2026-09-29 12:00:00" → "N분 전" (서버는 Asia/Seoul 로컬 시각)
-export function timeAgo(stamp: string): string {
-  if (!stamp) return ''
-  const t = new Date(stamp.replace(' ', 'T'))
-  if (Number.isNaN(t.getTime())) return stamp
-  const min = Math.round((Date.now() - t.getTime()) / 60000)
-  if (min < 1) return '방금'
-  if (min < 60) return `${min}분 전`
-  const h = Math.round(min / 60)
-  if (h < 24) return `${h}시간 전`
-  return `${Math.round(h / 24)}일 전`
-}
-
 // 이번 주부터 거꾸로, 4분할을 모두 채운 연속 주 수. 이번 주가 아직 미완이면 지난주부터 센다.
 export function fullSplitStreak(weekly: LiftWeek[]): number {
   const full = (w: LiftWeek) => LIFT_PARTS.every((p) => w.splitDone.includes(p))
@@ -57,15 +43,6 @@ export function fullSplitStreak(weekly: LiftWeek[]): number {
   let n = 0
   for (; i >= 0 && full(weekly[i]); i--) n++
   return n
-}
-
-export function monthKey(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
-}
-
-export function shiftMonth(key: string, delta: number): string {
-  const [y, m] = key.split('-').map(Number)
-  return monthKey(new Date(y, m - 1 + delta, 1))
 }
 
 // ---- 입력 시트 (대시보드 → 노션) ----
@@ -121,15 +98,6 @@ export function goalMet(goal: LiftSet[], main: LiftSet[]): boolean {
 // 목표를 다 채웠을 때 다음 목표 — 무게 +2.5kg (맨몸은 +1회)
 export const bumpGoal = (goal: LiftSet[]): LiftSet[] =>
   goal.map((g) => (g.bodyweight ? { ...g, reps: g.reps + 1 } : { ...g, weight: g.weight + 2.5 }))
-
-export function localISO(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
-
-export function shiftDay(iso: string, delta: number): string {
-  const [y, m, d] = iso.split('-').map(Number)
-  return localISO(new Date(y, m - 1, d + delta))
-}
 
 export function cardioText(v: { minutes: number; speed: number; incline: number; distance: number }): string {
   const parts: string[] = []

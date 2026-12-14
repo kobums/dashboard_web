@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { api } from '../../lib/api'
 import type { LiftCalendarDay } from '../../types'
-import { fmtVolume, kg, monthKey, shiftMonth } from '../../lib/lift'
+import { localISO, monthKey, shiftMonth } from '../../lib/date'
+import { fmtVolume, kg } from '../../lib/lift'
 import { WORKOUT_TYPES } from '../../lib/fitness'
 import Modal from '../common/Modal'
 import { SkBlock } from '../common/Skeleton'
@@ -39,7 +40,7 @@ export default function LiftCalendar({ className = '' }: { className?: string })
   const [y, m] = month.split('-').map(Number)
   const lead = (new Date(y, m - 1, 1).getDay() + 6) % 7 // 월요일=0
   const now = new Date()
-  const today = `${monthKey(now)}-${String(now.getDate()).padStart(2, '0')}` // 로컬 날짜 (toISOString 은 UTC)
+  const today = localISO(now)
   const isCurrent = month === monthKey(new Date())
   const liftDays = (days ?? []).filter((d) => d.lift || d.exercises.length > 0).length
 

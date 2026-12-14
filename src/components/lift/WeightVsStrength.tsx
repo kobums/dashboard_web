@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { api } from '../../lib/api'
 import type { LiftExerciseDetail, LiftExerciseSummary } from '../../types'
-import { kg, shortDate } from '../../lib/lift'
+import { shortDate } from '../../lib/date'
+import { kg } from '../../lib/lift'
 import { SkBlock } from '../common/Skeleton'
 
 // 체중 vs 근력 — 감량기 핵심 지표: 체중이 빠지는 동안 주요 종목 e1RM 이 유지/상승하는가.

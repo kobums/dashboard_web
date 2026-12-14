@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../lib/api'
 import type { SignupService, SignupSummary, SignupWeek } from '../types'
-import { BarCard, Delta, Spark, daysAgoText, shortDate } from '../components/services/parts'
+import { BarCard, Delta, Spark } from '../components/services/parts'
+import { daysAgoText, shortDate } from '../lib/date'
 
 // 서비스별 신규 가입·활성 유저 — 공용 MariaDB 의 각 서비스 테이블 집계 (/api/signups/summary, 5분 캐시).
 // 활성 유저 = 기간 안에 활동 흔적(로그인 토큰·콘텐츠 생성/수정)이 있는 고유 유저. 주는 월요일 시작.
